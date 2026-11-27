@@ -17,7 +17,7 @@ Final project, *Final Projects in Computer Science* (Dr. Yair Even-Zohar), 2026â
 Requires Python 3.10+.
 
 ```bash
-git clone https://github.com/<your-user>/cs-lecture-asr.git
+git clone https://github.com/eyalar123/cs-lecture-asr.git
 cd cs-lecture-asr
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
