@@ -1,0 +1,1 @@
+היום נדבר על hash table ועל recursion על ה stack

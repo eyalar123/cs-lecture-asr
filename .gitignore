@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+# Lecture recordings and transcripts are private (lecturer consent) - never commit them
+data/recordings/
+data/transcripts/
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+# Model caches and outputs
+models/
+runs/

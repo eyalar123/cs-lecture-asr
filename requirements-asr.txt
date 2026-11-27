@@ -1,0 +1,2 @@
+# Speech recognition (needed only for the `transcribe` command)
+faster-whisper>=1.1
