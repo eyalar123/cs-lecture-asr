@@ -1,0 +1,14 @@
+id,en,he,loan,homophone,cues
+confusion_matrix,confusion matrix,מטריצת בלבול|מטריצת הבלבול,,0,
+accuracy,accuracy,דיוק|נכונות,,0,סט הבדיקה|test set|תחזיות נכונות|correct predictions|אחוז
+precision,precision,דיוק,פרסיז'ן,0,recall|ריקול|חיובי שגוי|false positive|false positives|fp
+recall,recall,כיסוי|רגישות,ריקול,0,
+matrix,matrix,,מטריצה|מטריצות,0,
+vector,vector,,וקטור|וקטורים,0,
+algorithm,algorithm,,אלגוריתם|אלגוריתמים,0,
+decision_tree,decision tree,עץ החלטה|עץ החלטות,,0,
+overfitting,overfitting,התאמת יתר,אוברפיטינג,0,
+gradient_descent,gradient descent,ירידה במורד הגרדיאנט|מורד הגרדיאנט,,0,
+neural_network,neural network,רשת נוירונים|רשת עצבית,,0,
+loss_function,loss function,פונקציית הפסד|פונקציית ההפסד|פונקציית מחיר,,0,
+tail,tail,,טייל|טיל,1,רשימה מקושרת|linked list|head|הד|צומת|node|רשימה

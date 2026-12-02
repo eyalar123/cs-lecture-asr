@@ -1,69 +1,72 @@
-# CS-Lecture ASR: Domain-Adapted Hebrew Transcription for Study
+# CS-Lecture ASR: Terminology-Aware Transcription of Hebrew CS Lectures
 
-**One-page proposal (class 2)** · Team: [Student A], [Student B] · 2026-11-27
+**One-page proposal (class 2), revised after the meeting on 2026-12-02** · Team: [Student A], [Student B]
 
 ## 1. Problem and user
 
-Our users are Israeli CS students who miss a lecture or need to review one before an exam. Lectures are in Hebrew but full of English terms ("recursion on the stack", "hash table", "thread"). General speech-to-text tools garble exactly these terms, so the transcripts are unusable for study. Today students rely on friends' notes or re-watch a 3-hour recording.
+Our users are Israeli CS students who miss a lecture or review one before an exam. A Hebrew CS lecture mixes three kinds of terminology:
 
-We will build and evaluate a domain-adapted Hebrew speech-recognition pipeline for CS lectures that transcribes English technical terms correctly, and deliver its output as a timestamped study transcript with a topic summary.
+| Kind | Example | What goes wrong today |
+|---|---|---|
+| English term said in English | "hash table", "gradient descent" | ASR writes "האש טייבל" or nonsense |
+| Hebrew term | "מטריצת הבלבול", "דיוק" | Correct Hebrew, but the student cannot link it to the English term used in papers and exams; "דיוק" can mean accuracy or precision |
+| Loanword or homophone | "מטריצה", "וקטור"; "טיל" vs "tail" | Unclear whether it was meant in English or Hebrew; a homophone can be a different word altogether |
+
+We will build and evaluate a transcription pipeline that recognizes CS/AI terminology in both languages and renders it so that a reader sees no terminology errors.
 
 ## 2. First version
 
-One journey: upload a recorded lecture, get a study package back.
+Domain for the first version: one course, Introduction to Machine Learning, with a lexicon of about 200 terms.
 
 | Priority | Capability |
 |---|---|
-| Must | Upload an audio file (up to 90 minutes, Hebrew with English terms) |
-| Must | Transcript with timestamps |
-| Must | Glossary-based term biasing and correction |
-| Must | Evaluation report (WER, term recall) against both baselines |
-| Should | Summary organized by lecture topic |
-| Should | 5 review questions linked to transcript timestamps |
+| Must | Timestamped transcript of an uploaded lecture (up to 90 minutes) |
+| Must | ASR adaptation for English terms: glossary prompt and post-correction |
+| Must | Bilingual term lexicon (Hebrew, English, loanword forms) for the course |
+| Must | Term detection and linking: every mention classified as English, Hebrew term or loanword, and linked to its canonical term |
+| Must | Rendering policy: English as said; Hebrew term + English term in parentheses |
+| Must | Evaluation report: WER, term recall, confusion matrix of term classes, linking accuracy |
+| Should | Context disambiguation of ambiguous terms ("דיוק" → accuracy or precision) beyond keyword cues |
+| Should | Acoustic decision whether a loanword or homophone was spoken in English or Hebrew |
+| Should | LoRA fine-tuning; topic summary |
 
-**Excluded from the first version:** live (real-time) transcription, slides or video analysis, speaker identification, languages other than Hebrew, and a native mobile app.
+**Excluded:** live transcription, slides or video, speaker identification, courses other than the chosen one, mobile app.
 
 ### Technical contribution and baseline
 
-Our contribution is domain adaptation of Hebrew speech recognition to CS lectures, plus an evaluation set that measures it. We will implement and compare three techniques:
+Three research questions, each with its own baseline:
 
-1. Glossary prompt biasing: feeding course terms to Whisper as context.
-2. Light fine-tuning (LoRA) on a few hours of transcribed CS lectures, on free Colab.
-3. Post-correction that maps misrecognized terms back to the glossary.
-
-**Baselines:** off-the-shelf Whisper large-v3 and the existing [ivrit.ai](https://huggingface.co/ivrit-ai) Hebrew models, with no changes. The summary step uses an LLM over the transcript; it is not our main contribution.
+1. **English terms:** which adaptation (glossary prompt, LoRA, post-correction) best transcribes English terms? Baseline: Whisper large-v3 and ivrit.ai, unchanged.
+2. **Hebrew terms:** how accurately can we detect Hebrew-language terms and link them, including ambiguous ones, to the canonical term? Baseline: exact dictionary lookup without context.
+3. **Spoken language:** does pronunciation (word-level acoustic language identification) decide better than text context whether a loanword or homophone was meant in English? Baseline: a text-only rule.
 
 ## 3. Success and feasibility
 
 ### Success check
 
-Fixed test set: 3 hours from at least 3 lecturers and 2 courses, transcribed by hand, sharing no lecturer or lecture with the fine-tuning data. Initial targets, to be agreed with the lecturer:
+Test set: 3 hours of ML lectures from 3+ lecturers, transcribed by hand, with every term mention annotated by class and canonical term. Initial targets, to agree with the lecturer:
 
 | Measure | Target |
 |---|---|
-| Word error rate (WER) on the test set | 25% lower than the best baseline |
-| Glossary term recall (terms transcribed correctly) | at least 85% |
-| Processing time for a 90-minute lecture | under 15 minutes on free Colab |
-
-We will also ask 5 students to rate summary coverage from 1 to 5 against a lecturer-provided topic list, and record their difficulties.
+| WER on the test set | 25% lower than the best baseline |
+| English term recall | at least 85% |
+| Term class detection (confusion matrix), macro F1 | at least 0.85 |
+| Linking accuracy on ambiguous terms | 15 points above the no-context baseline |
+| Sentences a reader judges free of terminology errors | at least 90% (2 independent raters) |
 
 ### Feasibility
 
-The largest uncertainty is whether baseline models already handle real lectures well, leaving little to improve, or fail so badly that adaptation cannot fix them.
+**Largest uncertainty:** whether word-level acoustic language identification works on short Hebrew/English loanwords. **One-week experiment:** record 20 minutes, annotate all term mentions, run both ASR baselines, and test one acoustic method on the loanwords. Continue with research question 3 if it beats the text-only rule on the sample; otherwise keep it as a reported negative result and focus on questions 1 and 2.
 
-**One-week experiment:** record 20 minutes of a CS lecture (with the lecturer's permission), transcribe it by hand, and run both baselines. We will continue if baseline WER is between 15% and 50% and English terms account for a large share of the errors. Otherwise we will narrow the domain or change the contribution.
-
-**Resources to confirm:** access to the gated ivrit.ai datasets and each model's license, permission to record 3+ hours of lectures, and enough free Colab GPU time for LoRA training.
-
-**Fine-tuning data and privacy:** [N] hours of other CS lectures, transcribed by hand, from lecturers not in the test set, plus ivrit.ai data. Lecturers give written consent to recording, and recordings are not published.
+**Resources to confirm:** a Hebrew CS/AI terminology source (Academy of the Hebrew Language dictionaries; to verify), ivrit.ai model licenses, lecturers' consent to record, free Colab GPU time.
 
 ## 4. Team and next action
 
 | Member | Initial responsibility |
 |---|---|
-| [Student A] | Speech pipeline: baselines, biasing, fine-tuning, WER evaluation |
-| [Student B] | Data and app: test-set recording and transcription, glossary, summary step, upload interface |
+| [Student A] | Speech: ASR baselines, adaptation, acoustic language decision, WER |
+| [Student B] | Language: lexicon, term detection and linking, disambiguation, annotation guideline, term metrics |
 
-Each member works [X] hours per week; we meet every [day] and review each other's work. **Next action:** record and hand-transcribe the 20-minute lecture sample and run both baselines on it (owner: [Student A], due [date]).
+Each member works [X] hours per week; we meet every [day]. **Next action:** decide the rendering policy for loanwords and record the 20-minute sample (owner: [Student A], due [date]).
 
-**Open questions for the lecturer:** Is an external LLM API acceptable for the summary step? Should numerical targets be fixed now or in the requirements document?
+**Decisions taken after the meeting:** Hebrew terms stay in Hebrew with the English term in parentheses; a loanword is written by the language in which it was pronounced; the first version covers one ML course.

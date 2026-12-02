@@ -26,6 +26,26 @@ audio file ──► transcribe.py ──► segments (.json/.txt) ──► glo
 | faster-whisper | Speech-to-text inference | External; model name pinned per run |
 | LLM API (R7, Should) | Topic summary | External; isolated behind one function |
 
+### Terminology layer (added after the meeting on 2026-12-02)
+
+```
+transcript ──► terms.detect() ──► mentions (EN / HE / LOAN + candidate senses)
+                    ▲                     │
+            ml_terms.csv lexicon          ▼
+                               context cues pick the sense ──► [acoustic language decision, Should]
+                                                                         │
+                                                                         ▼
+                                               render(): EN as said · HE/LOAN + (English term)
+```
+
+| Part | Responsibility |
+|---|---|
+| `terms.py` `Lexicon` | Load the lexicon; longest-match detection with Hebrew prefix handling |
+| `terms.py` `_resolve` | Score each candidate sense by context cues within ±15 tokens; a homophone needs at least one cue |
+| `terms.py` `render` | Apply the rendering policy |
+| `terms.py` `parse_annotated` | Read gold `[surface|CLASS|id]` lines, tokenized exactly like the system |
+| `metrics.py` | Confusion matrix and per-class precision, recall, F1 |
+
 ## 2. Data model and invariants
 
 | Entity | Fields | Invariant |
@@ -34,6 +54,8 @@ audio file ──► transcribe.py ──► segments (.json/.txt) ──► glo
 | Transcript file | `model`, `mode`, `segments[]` | Records how it was produced, so every result is reproducible |
 | Glossary entry | `term`, `variants` (`|`-separated) | `term` not empty; each variant maps to exactly one term |
 | Reference transcript | plain text, UTF-8 | Never empty; never used for fine-tuning |
+| Lexicon sense | `id`, `en`, `he` forms, `loan` forms, `homophone`, `cues` | One row per sense; a form may map to several senses ("דיוק") |
+| Term mention | `start`, `end`, `surface`, `cls` (EN/HE/LOAN), `sense`, `prefix`, `ambiguous` | Mentions do not overlap; longest match wins |
 | Evaluation report | `wer`, `substitutions`, `deletions`, `insertions`, `reference_words`, `term_recall`, `terms_found` | `wer = (S+D+I)/N`; `found ≤ total` |
 
 **Normalization rule (applied to both sides before any metric):** NFC, remove niqqud, lowercase Latin, punctuation → space, split a Hebrew prefix glued to a Latin word ("הstack" → "ה stack"), collapse spaces.
@@ -95,6 +117,14 @@ Each condition runs on the same test set with the same normalization. We report 
 | 6. Significance | Paired bootstrap over ~1-minute segments, 1,000 resamples, 95% intervals | With 3 lecturers, lecture-level resampling has too few units |
 | 7. Seen vs unseen terms | Recall reported separately for terms that appear in LoRA training data and terms that do not | Separates generalization from memorization | **Hypothesis that could be refuted:** A3 lowers term errors but not overall WER, because terms are a small share of all words.
 
+**Terminology experiments**
+
+| Question | System | Baseline | Measure |
+|---|---|---|---|
+| Detect and classify mentions | Lexicon + prefix handling | Exact lookup, no prefix handling | Confusion matrix, macro F1 |
+| Link ambiguous forms | Context cues, then an embedding or LLM classifier (Should) | First sense in the lexicon | Linking accuracy on ambiguous mentions |
+| Spoken language of loanwords and homophones | Acoustic method on the word's audio span (Should) | Text-only rule (always Hebrew) | Accuracy on annotated loanwords |
+
 ## 6. Decision records
 
 **DR1 – faster-whisper rather than Hugging Face `transformers` for inference**
@@ -114,6 +144,12 @@ Each condition runs on the same test set with the same normalization. We report 
 - *Choice:* our own word-level Levenshtein with S/D/I counts, cross-checked against `jiwer` on sample files before the final report.
 - *Consequences:* we own the correctness; unit tests cover the edge cases.
 
+**DR4 – Rendering policy for terms (decided after the meeting on 2026-12-02)**
+- *Context:* the lecturer asked for a transcript in which a reader sees no terminology errors, and asked us to decide how to treat Hebrew terms and loanwords.
+- *Options:* replace Hebrew terms with English; keep Hebrew only; keep Hebrew and add the English term in parentheses.
+- *Choice:* keep what was said and add the English term in parentheses. A loanword is written in the language it was pronounced in, once the acoustic decision exists; until then it gets a gloss.
+- *Consequences:* the transcript stays faithful to the audio and searchable in both languages; it is longer. Reconsider if students in the evaluation find the glosses distracting.
+
 ## 7. Next implementation tasks
 
 - [ ] Record and hand-transcribe the 20-minute feasibility sample (owner [Student B]).
@@ -124,5 +160,8 @@ Each condition runs on the same test set with the same normalization. We report 
 - [ ] Measure whether baselines write English terms in Hebrew or Latin script, and fix the normalization rule for it.
 - [ ] Write the transcription guideline and measure inter-annotator agreement on 10 minutes.
 - [ ] Add lenient term recall (transliteration map) and paired bootstrap intervals to `metrics.py`.
+- [ ] Build the full ML lexicon (~200 terms) from the course syllabus and slides, with a Hebrew terminology source.
+- [ ] Write the term annotation guideline and annotate the 20-minute sample.
+- [ ] Acoustic language decision spike on loanwords (word audio span from ASR word timestamps).
 - [ ] LoRA memory spike on Colab; fallback model if large-v3 does not fit: Whisper small or medium (the ivrit.ai turbo model is still ~0.8B parameters).
 - [ ] LoRA fine-tuning notebook for Colab (A4).

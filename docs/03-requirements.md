@@ -4,7 +4,7 @@
 
 ## 1. Scope and stakeholders
 
-**Core journey:** a student uploads a recorded Hebrew CS lecture and receives a timestamped transcript in which English technical terms are correct, plus a topic summary. The team measures every adaptation technique against the baselines on a fixed test set.
+**Core journey:** a student uploads a recorded Hebrew ML lecture and receives a timestamped transcript in which every CS/AI term is correct: English terms as said, Hebrew terms with the English term in parentheses, and loanwords written in the language they were spoken in. The team measures every adaptation technique against the baselines on a fixed test set.
 
 | Stakeholder | Question we ask them | What we need to learn |
 |---|---|---|
@@ -28,6 +28,13 @@
 | R8 | The system generates 5 review questions linked to timestamps | Should |
 | R9 | The user can choose the model and adaptation mode | Could |
 | R10 | Real-time transcription during the lecture | Later |
+| R11 | The team maintains a bilingual term lexicon (English, Hebrew, loanword forms, context cues) | Must |
+| R12 | The system detects each term mention and classifies it as EN, HE or LOAN | Must |
+| R13 | The system links each mention to its canonical term, using context for ambiguous forms ("דיוק") | Must |
+| R14 | The transcript renders terms by policy: EN as said; HE and LOAN + English term in parentheses | Must |
+| R15 | The team can score term detection against annotated text (confusion matrix, per-class F1, linking accuracy) | Must |
+| R16 | A homophone ("טיל") is treated as a term only when the context supports it | Must |
+| R17 | Acoustic decision whether a loanword or homophone was spoken in English or Hebrew | Should |
 
 ## 3. Acceptance criteria
 
@@ -62,6 +69,13 @@
 **R7 – Topic summary** (Should)
 - *Given* a transcript, *then* the summary lists topics in lecture order with a timestamp each. *Evaluation:* 5 students rate coverage 1–5 against the lecturer's topic list.
 
+**R12–R16 – Terminology** (Must)
+- *Given* the ML lexicon and the sentence "נחשב את מטריצת הבלבול", *when* `terms` runs, *then* the output is "נחשב את מטריצת הבלבול (confusion matrix)".
+- *Given* "הדיוק על סט הבדיקה", *then* "דיוק" links to accuracy; *given* "הדיוק נמוך כי יש חיובי שגוי", *then* it links to precision.
+- *Given* "דיברו על טיל שנורה", *then* "טיל" stays an ordinary word; *given* "ברשימה מקושרת נוסיף לטיל", *then* it links to tail.
+- *Given* gold lines annotated as `[surface|CLASS|id]`, *when* `evaluate-terms` runs, *then* it prints the 4×4 confusion matrix (EN, HE, LOAN, O), per-class precision, recall and F1, and linking accuracy.
+- *Also check:* a prefix glued to a term ("בוקטור") is still detected; an annotation with an unknown class is rejected.
+
 ## 4. Quality requirements
 
 | ID | Requirement | Measurement |
@@ -72,6 +86,9 @@
 | Q4 | Results are repeatable | Fixed model version, `temperature=0`; two runs give the same WER |
 | Q5 | Term recall is reported in two forms | **Strict:** only the Latin spelling counts ("stack"). **Lenient:** an agreed Hebrew transliteration also counts ("סטאק"). The lenient mapping is fixed before evaluation, kept separate from the correction glossary, and applied identically to every system |
 | Q6 | Reference transcripts are consistent | Both team members transcribe the same 10-minute segment independently; WER between the two transcripts is reported as inter-annotator agreement |
+| Q8 | Term class detection macro F1 at least 0.85 | Annotated 3-hour test set; confusion matrix over EN, HE, LOAN, O |
+| Q9 | Linking accuracy on ambiguous forms at least 15 points above exact lookup without context | Ambiguous mentions in the test set, reported separately |
+| Q10 | At least 90% of sentences judged free of terminology errors | 2 independent raters on 200 random sentences; agreement reported |
 | Q7 | Differences between methods are not due to chance | Paired bootstrap confidence intervals over ~1-minute segments (same audio for every method); an interval that includes zero is reported as "no significant difference" |
 
 Targets are initial values to agree with the lecturer.
@@ -91,6 +108,8 @@ Targets are initial values to agree with the lecturer.
 | R1, R2, R6 | `lecture_asr/transcribe.py`, `cli.py` | `tests/test_cli.py`; manual run on a 20-minute clip |
 | R3, R4 | `lecture_asr/glossary.py` | `tests/test_glossary.py` |
 | R5 | `lecture_asr/metrics.py`, `normalize.py` | `tests/test_metrics.py`, `tests/test_normalize.py` |
+| R11–R16 | `lecture_asr/terms.py`, `data/lexicon/ml_terms.csv` | `tests/test_terms.py` |
+| R15, Q8, Q9 | `metrics.confusion_matrix`, `cli.py evaluate-terms` | `tests/test_terms.py`; annotated test set |
 | Q1, Q2 | Experiment runner (planned) | Results table in the final report |
 
 **Largest missing detail:** the real test-set recordings; Q1–Q3 cannot be measured until the 20-minute feasibility sample exists.

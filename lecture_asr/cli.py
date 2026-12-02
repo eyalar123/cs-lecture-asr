@@ -63,6 +63,49 @@ def cmd_correct(args) -> int:
     return 0
 
 
+def cmd_terms(args) -> int:
+    from .terms import Lexicon
+
+    lex = Lexicon.from_csv(args.lexicon)
+    for line in _read(args.text).splitlines():
+        print(lex.render(line))
+    return 0
+
+
+def cmd_evaluate_terms(args) -> int:
+    """Score term detection against gold lines annotated as [surface|CLASS|id]."""
+    from .metrics import confusion_matrix, per_class_scores
+    from .terms import CLASSES, Lexicon, parse_annotated
+
+    lex = Lexicon.from_csv(args.lexicon)
+    gold_labels, pred_labels = [], []
+    linked = linked_ok = 0
+    for n, line in enumerate(_read(args.annotated).splitlines(), 1):
+        if not line.strip():
+            continue
+        gw, gl, gi = parse_annotated(line)
+        pw, pl, pi = lex.labels(" ".join(gw))
+        if gw != pw:
+            raise ValueError(f"line {n}: tokenization mismatch between gold and system")
+        gold_labels += gl
+        pred_labels += pl
+        for g_id, p_id in zip(gi, pi):
+            if g_id is not None:
+                linked += 1
+                linked_ok += g_id == p_id
+    matrix = confusion_matrix(gold_labels, pred_labels, CLASSES)
+    scores = per_class_scores(matrix)
+    report = {
+        "confusion_matrix (rows=gold, cols=predicted)": matrix,
+        "per_class": {c: {k: round(v, 3) if isinstance(v, float) else v for k, v in s.items()}
+                      for c, s in scores.items()},
+        "linking_accuracy": round(linked_ok / linked, 4) if linked else None,
+        "term_tokens": linked,
+    }
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="lecture_asr", description="Hebrew CS-lecture ASR tools")
     sub = p.add_subparsers(dest="command", required=True)
@@ -88,6 +131,17 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("text")
     c.add_argument("--glossary", required=True)
     c.set_defaults(func=cmd_correct)
+
+    tm = sub.add_parser("terms", help="Detect and gloss CS terms (EN / HE / LOAN) in a transcript")
+    tm.add_argument("text")
+    tm.add_argument("--lexicon", required=True)
+    tm.set_defaults(func=cmd_terms)
+
+    et = sub.add_parser("evaluate-terms",
+                        help="Confusion matrix and linking accuracy vs gold [surface|CLASS|id] lines")
+    et.add_argument("annotated")
+    et.add_argument("--lexicon", required=True)
+    et.set_defaults(func=cmd_evaluate_terms)
     return p
 
 

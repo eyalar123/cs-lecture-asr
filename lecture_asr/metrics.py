@@ -56,6 +56,30 @@ def word_errors(reference: str, hypothesis: str) -> WerResult:
     return WerResult(s, d, ins, n)
 
 
+def confusion_matrix(gold: list[str], pred: list[str], labels: tuple[str, ...]) -> dict:
+    """matrix[g][p] = number of tokens with gold class g predicted as p."""
+    if len(gold) != len(pred):
+        raise ValueError(f"Gold and predicted lengths differ ({len(gold)} vs {len(pred)})")
+    matrix = {g: {p: 0 for p in labels} for g in labels}
+    for g, p in zip(gold, pred):
+        matrix[g][p] += 1
+    return matrix
+
+
+def per_class_scores(matrix: dict) -> dict:
+    """Precision, recall and F1 per class from a confusion matrix."""
+    scores = {}
+    for c in matrix:
+        tp = matrix[c][c]
+        predicted = sum(matrix[g][c] for g in matrix)
+        actual = sum(matrix[c].values())
+        p = tp / predicted if predicted else 0.0
+        r = tp / actual if actual else 0.0
+        f1 = 2 * p * r / (p + r) if p + r else 0.0
+        scores[c] = {"precision": p, "recall": r, "f1": f1, "support": actual}
+    return scores
+
+
 def _count_phrase(words: list[str], phrase: list[str]) -> int:
     k = len(phrase)
     return sum(1 for i in range(len(words) - k + 1) if words[i:i + k] == phrase)
