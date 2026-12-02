@@ -81,7 +81,19 @@ audio file ──► transcribe.py ──► segments (.json/.txt) ──► glo
 | A3 | best of B1/B2 | glossary | glossary |
 | A4 | LoRA fine-tuned on training lectures | glossary | glossary |
 
-Each condition runs on the same test set with the same normalization. We report WER and term recall per lecturer, so one easy lecturer cannot hide a failure. **Hypothesis that could be refuted:** A3 lowers term errors but not overall WER, because terms are a small share of all words.
+Each condition runs on the same test set with the same normalization. We report WER and term recall per lecturer, so one easy lecturer cannot hide a failure.
+
+**Evaluation protocol**
+
+| Step | Rule | Why |
+|---|---|---|
+| 1. Transcription guideline | Written before transcribing: term spelling (Latin), numbers, hesitations, cut student questions | References must be consistent and must not be copied from any system's output |
+| 2. Inter-annotator agreement | Both team members transcribe the same 10 minutes; report WER between them | Shows how much error the reference itself contains |
+| 3. Data split | Train / dev / test by lecture, and a held-out lecturer for the test | LoRA must generalize, not memorize one voice |
+| 4. Glossary freeze | Terms from syllabus and slides; variants from train/dev baseline output only; frozen before the test run | Prevents leakage from the test set |
+| 5. Scoring | WER plus term recall in two forms: strict (Latin only) and lenient (agreed Hebrew transliteration also counts) | Correction cannot win just by writing the format the metric expects |
+| 6. Significance | Paired bootstrap over ~1-minute segments, 1,000 resamples, 95% intervals | With 3 lecturers, lecture-level resampling has too few units |
+| 7. Seen vs unseen terms | Recall reported separately for terms that appear in LoRA training data and terms that do not | Separates generalization from memorization | **Hypothesis that could be refuted:** A3 lowers term errors but not overall WER, because terms are a small share of all words.
 
 ## 6. Decision records
 
@@ -110,4 +122,7 @@ Each condition runs on the same test set with the same normalization. We report 
 - [ ] Cross-check `metrics.word_errors` against `jiwer` on the sample.
 - [ ] Gate post-correction by word confidence, so it changes only low-confidence or near-match spans (review, sources [13], [14]).
 - [ ] Measure whether baselines write English terms in Hebrew or Latin script, and fix the normalization rule for it.
+- [ ] Write the transcription guideline and measure inter-annotator agreement on 10 minutes.
+- [ ] Add lenient term recall (transliteration map) and paired bootstrap intervals to `metrics.py`.
+- [ ] LoRA memory spike on Colab; fallback model if large-v3 does not fit: Whisper small or medium (the ivrit.ai turbo model is still ~0.8B parameters).
 - [ ] LoRA fine-tuning notebook for Colab (A4).

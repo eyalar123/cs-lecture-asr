@@ -70,6 +70,9 @@
 | Q2 | Glossary term recall at least 85% | Same test set, glossary fixed before evaluation |
 | Q3 | A 90-minute lecture is processed in under 15 minutes | Free Colab T4 GPU; record the GPU type and the time per run |
 | Q4 | Results are repeatable | Fixed model version, `temperature=0`; two runs give the same WER |
+| Q5 | Term recall is reported in two forms | **Strict:** only the Latin spelling counts ("stack"). **Lenient:** an agreed Hebrew transliteration also counts ("סטאק"). The lenient mapping is fixed before evaluation, kept separate from the correction glossary, and applied identically to every system |
+| Q6 | Reference transcripts are consistent | Both team members transcribe the same 10-minute segment independently; WER between the two transcripts is reported as inter-annotator agreement |
+| Q7 | Differences between methods are not due to chance | Paired bootstrap confidence intervals over ~1-minute segments (same audio for every method); an interval that includes zero is reported as "no significant difference" |
 
 Targets are initial values to agree with the lecturer.
 
@@ -78,6 +81,8 @@ Targets are initial values to agree with the lecturer.
 - **C1:** Training and evaluation run on free Colab; the demo runs on a laptop (CPU) with a short clip.
 - **C2:** Lecture audio and reference transcripts stay private (lecturer consent); they are never committed to the repository.
 - **C3:** Only models and datasets whose licenses allow academic use (to confirm for each ivrit.ai model).
+- **C4:** Student voices (questions from the audience) are cut from the audio before it enters the dataset.
+- **C5:** No test-set leakage. The glossary terms come from the syllabus and slides before anyone reads test transcripts; the list of misrecognition variants is built only from baseline output on training/dev audio and frozen before the test run.
 
 ## 6. Traceability
 
