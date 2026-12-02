@@ -1,94 +1,50 @@
 # CS-Lecture ASR
 
-Terminology-aware transcription of Hebrew computer-science lectures. Hebrew lectures mix English terms ("hash table"), Hebrew terms ("מטריצת הבלבול" = confusion matrix) and loanwords ("מטריצה", "וקטור"). General speech-to-text tools garble the English terms and cannot link the Hebrew ones to the terminology students need. This project adapts Whisper-based models, detects and links terms in both languages, and measures every step against baselines.
+**Terminology-aware transcription of Hebrew computer-science lectures.**
 
-Final project, *Final Projects in Computer Science* (Dr. Yair Even-Zohar), 2026–2027. Team: [Student A], [Student B].
+Final project, *Final Projects in Computer Science* (Dr. Yair Even-Zohar), 2026–2027 · Team: [Student A], [Student B]
 
-## What it does now
+> **Current stage: planning.** We are preparing the review and alternatives (class 4). Nothing has been run on real lectures yet.
 
-| Command | What it does | Needs |
-|---|---|---|
-| `transcribe` | Audio → timestamped transcript, with optional glossary prompt and correction | `faster-whisper` |
-| `correct` | Fixes known misrecognitions of English terms using a glossary | Python only |
-| `evaluate` | WER (with S/D/I counts) and glossary term recall vs a reference | Python only |
-| `terms` | Detects CS/AI terms (English, Hebrew, loanword), links them and adds the English term in parentheses | Python only |
-| `evaluate-terms` | Confusion matrix (EN / HE / LOAN / O), per-class F1 and linking accuracy vs annotated text | Python only |
+## The problem
 
-## Setup
+Hebrew CS lectures mix three kinds of terminology:
 
-Requires Python 3.10+.
-
-```bash
-git clone https://github.com/eyalar123/cs-lecture-asr.git
-cd cs-lecture-asr
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements-asr.txt   # only needed for `transcribe`
-```
-
-## Execution examples
-
-Evaluate the bundled sample (no model needed):
-
-```bash
-python -m lecture_asr evaluate data/samples/ref_sample.txt data/samples/hyp_sample.txt --glossary data/glossary/cs_terms.csv
-# wer: 0.5, term_recall: 0.0 (0/3)
-```
-
-Correct it with the glossary, then evaluate again:
-
-```bash
-python -m lecture_asr correct data/samples/hyp_sample.txt --glossary data/glossary/cs_terms.csv > corrected.txt
-python -m lecture_asr evaluate data/samples/ref_sample.txt corrected.txt --glossary data/glossary/cs_terms.csv
-# wer: 0.0, term_recall: 1.0 (3/3)
-```
-
-Detect and link terms in both languages:
-
-```bash
-python -m lecture_asr terms data/samples/terms_plain.txt --lexicon data/lexicon/ml_terms.csv
-# הדיוק (accuracy) על סט הבדיקה ...   /   כאן הדיוק (precision) נמוך כי יש הרבה חיובי שגוי ...
-python -m lecture_asr evaluate-terms data/samples/terms_annotated.txt --lexicon data/lexicon/ml_terms.csv
-# confusion matrix, per-class F1, linking_accuracy
-```
-
-Transcribe a lecture (GPU recommended; on CPU use a short clip):
-
-```bash
-python -m lecture_asr transcribe lecture.wav --mode prompt+correct --glossary data/glossary/cs_terms.csv
-```
-
-The sample is a toy example that shows the pipeline works. Real results come from the private test set (see [data/README.md](data/README.md)).
-
-## Tests
-
-```bash
-python -m unittest discover -s tests -t .
-```
-
-## Project documents
-
-| Milestone | Document |
+| Kind | Example |
 |---|---|
-| Class 2 – one-page proposal | [docs/01-proposal.md](docs/01-proposal.md) |
-| Class 4 – review and alternatives | [docs/02-review-and-alternatives.md](docs/02-review-and-alternatives.md) |
-| Class 6 – requirements | [docs/03-requirements.md](docs/03-requirements.md) |
-| Class 8 – detailed design | [docs/04-detailed-design.md](docs/04-detailed-design.md) |
-| Class 10 – runnable version | this repository |
+| English term said in English | "hash table", "gradient descent" |
+| Hebrew term | "מטריצת הבלבול" (confusion matrix), "דיוק" (accuracy or precision) |
+| Loanword or homophone | "מטריצה", "וקטור"; "טיל" vs "tail" |
+
+General speech-to-text tools garble the English terms and cannot link the Hebrew ones to the terminology students use in exams and papers. A student who missed a lecture is left with an unusable transcript.
+
+## What we plan to do
+
+1. Compare low-cost ways to recognize English terms inside Hebrew speech (prompting, light fine-tuning, correction), against Whisper and ivrit.ai as they are.
+2. Build a bilingual lexicon for one ML course and detect and link every term mention, including ambiguous ones.
+3. Test whether pronunciation can tell if a loanword or homophone was meant in Hebrew or in English.
+4. Measure everything on a hand-transcribed, annotated test set of ML lectures.
+
+## Milestones
+
+| Class | Deliverable | Status |
+|---|---|---|
+| 2 | One-page proposal – [docs/01-proposal.md](docs/01-proposal.md) | Submitted; revised after the meeting on 2026-12-02 |
+| 4 | Review and alternatives – [docs/02-review-and-alternatives.md](docs/02-review-and-alternatives.md) | **In progress** |
+| 6 | Requirements – [docs/03-requirements.md](docs/03-requirements.md) | Early draft, not yet due |
+| 8 | Detailed design – [docs/04-detailed-design.md](docs/04-detailed-design.md) | Early draft, not yet due |
+| 10 | First runnable version | Not started |
+| 11–13 | Presentation and demo | Not started |
+
+**Next step:** a feasibility experiment – record 20 minutes of an ML lecture (with consent), transcribe and annotate it by hand, and run the baseline models on it.
 
 ## Repository layout
 
 ```
-lecture_asr/   package: cli, transcribe, glossary, metrics, normalize
-tests/         unit tests (standard library unittest)
-data/          glossary and toy samples; recordings stay private
-docs/          course submissions
+docs/          course submissions (the main content at this stage)
+data/          sample term lists and toy examples; lecture recordings stay private
+lecture_asr/   early exploratory code for the feasibility experiment (not the final system)
+tests/         tests for the exploratory code
 ```
 
-## Limitations
-
-- No results on real lectures yet: the 20-minute feasibility sample is the next task.
-- LoRA fine-tuning (condition A4) and the topic summary (R7) are not implemented yet.
-- Post-correction only fixes variants listed in the glossary, or ones close to them.
-- The ML lexicon has 13 sample terms; the full course lexicon (~200 terms) and the acoustic language decision are next.
-- Sense disambiguation uses keyword cues only; an embedding or LLM classifier is planned.
+The exploratory code can be tried with Python 3.10+ (`python -m unittest discover -s tests -t .`); see [data/README.md](data/README.md) for the data and privacy rules.
