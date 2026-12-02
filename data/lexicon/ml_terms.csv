@@ -1,5 +1,5 @@
 id,en,he,loan,homophone,cues
-confusion_matrix,confusion matrix,מטריצת בלבול|מטריצת הבלבול,,0,
+confusion_matrix,confusion matrix,מטריצת בלבול|מטריצת הבלבול|מטריצת ערפול|מטריצת הערפול,,0,
 accuracy,accuracy,דיוק|נכונות,,0,סט הבדיקה|test set|תחזיות נכונות|correct predictions|אחוז
 precision,precision,דיוק,פרסיז'ן,0,recall|ריקול|חיובי שגוי|false positive|false positives|fp
 recall,recall,כיסוי|רגישות,ריקול,0,

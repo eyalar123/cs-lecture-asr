@@ -58,7 +58,7 @@ Test set: 3 hours of ML lectures from 3+ lecturers, transcribed by hand, with ev
 
 **Largest uncertainty:** whether word-level acoustic language identification works on short Hebrew/English loanwords. **One-week experiment:** record 20 minutes, annotate all term mentions, run both ASR baselines, and test one acoustic method on the loanwords. Continue with research question 3 if it beats the text-only rule on the sample; otherwise keep it as a reported negative result and focus on questions 1 and 2.
 
-**Resources to confirm:** a Hebrew CS/AI terminology source (Academy of the Hebrew Language dictionaries; to verify), ivrit.ai model licenses, lecturers' consent to record, free Colab GPU time.
+**Resources to confirm:** the Academy of the Hebrew Language terminology database (ML 2004, neural networks 2011: small and dated, so lecturers' own variants are collected too), ivrit.ai model licenses, lecturers' consent to record, free Colab GPU time.
 
 ## 4. Team and next action
 

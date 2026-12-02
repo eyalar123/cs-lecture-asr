@@ -3,35 +3,35 @@
 **Project:** CS-Lecture ASR: Domain-Adapted Hebrew Transcription for Study
 **Team:** [Student A], [Student B]
 **Course:** Final Project, Dr. Yair Even-Zohar. Class 4 submission
-**Date:** 2026-11-27
+**Date:** 2026-11-27 (updated 2026-12-02: Hebrew-spoken terms and loanwords)
 
 ---
 
 ## 1. Scope and search approach
 
-**Decision questions.** The review supports four design decisions:
+**Decision questions.** The review supports five design decisions:
 
 1. **Baseline:** Which off-the-shelf models are realistic baselines for Hebrew lecture speech with English CS terms?
 2. **Adaptation:** Which cheap adaptation technique is most likely to improve recognition of technical terms: glossary prompting, light LoRA fine-tuning, or glossary-based post-correction?
 3. **Feasibility:** Can LoRA fine-tuning of a large Whisper model run on free Colab with a few hours of data?
 4. **Alternatives:** Do existing products already solve the problem well enough that the project adds nothing?
+5. **Hebrew-spoken terms and loanwords (added 2026-12-02):** What resources and methods can (a) link terms spoken in Hebrew ("מטריצת הבלבול") to their English concept, (b) disambiguate ambiguous terms ("דיוק" = accuracy or precision), and (c) decide per word whether a loanword or cross-language homophone ("טיל" vs "tail") was spoken in Hebrew or English?
 
 **Source selection.** We preferred peer-reviewed papers (Interspeech, NeurIPS, LREC-COLING, ACL), arXiv preprints from known groups, and official documentation or model cards. Vendor marketing pages were used only to answer "is Hebrew supported?". Community model cards are marked as weak evidence. We opened every source and checked its title, authors, year and link.
 
 **Boundaries.** We focus on Whisper-family models, because the ivrit.ai models are built on Whisper. We did not review training ASR models from scratch, streaming ASR, or speaker diarization. The LLM summary step is outside the core contribution and gets one source only.
 
-**Search log** (all searches run on 2026-11-27; arXiv, ACL Anthology, Hugging Face and vendor documentation were opened directly):
+**Search log** (arXiv, ACL Anthology, Hugging Face and vendor documentation were opened directly):
 
 | # | Query / location | Date |
 |---|---|---|
-| Q1 | arXiv 2212.04356 and 2307.08720 (Whisper, ivrit.ai papers) | 2026-11-27 |
-| Q2 | huggingface.co/ivrit-ai (models, datasets, leaderboard) | 2026-11-27 |
-| Q3 | "Hebrew English code-switching speech recognition dataset paper arXiv" | 2026-11-27 |
-| Q4 | "Whisper prompt contextual biasing rare words keyword list arXiv 2024 domain-specific terms" | 2026-11-27 |
-| Q5 | "Whisper post-ASR error correction domain terms LLM arXiv generative error correction HyPoradise" | 2026-11-27 |
-| Q6 | HF PEFT docs: "int8-asr" task guide; LoRA (arXiv 2106.09685); LoRA-Whisper (arXiv 2406.06619) | 2026-11-27 |
-| Q7 | Google Cloud STT and Azure Speech language-support pages; "Otter.ai supported transcription languages Hebrew" | 2026-11-27 |
-| Q8 | "HeSum Hebrew abstractive summarization dataset arXiv Paz-Argaman" | 2026-11-27 |
+| Q1 | arXiv 2212.04356, 2307.08720; huggingface.co/ivrit-ai; "Hebrew English code-switching speech recognition dataset" | 2026-11-27 |
+| Q2 | "Whisper prompt contextual biasing rare words keyword list"; "Whisper post-ASR error correction LLM HyPoradise" | 2026-11-27 |
+| Q3 | HF PEFT "int8-asr" guide; LoRA (2106.09685); LoRA-Whisper (2406.06619) | 2026-11-27 |
+| Q4 | Google Cloud STT and Azure Speech language pages; "Otter.ai Hebrew"; "HeSum Hebrew summarization" | 2026-11-27 |
+| Q5 | terms.hebrew-academy.org.il/Millonim (dictionary list; machine learning and neural network dictionaries) | 2026-12-02 |
+| Q6 | "word-level language identification code-switched speech arXiv"; "LinCE code-switching benchmark" | 2026-12-02 |
+| Q7 | "multilingual entity linking mGENRE"; "Allosaurus universal phone recognizer"; HF wav2vec2 phoneme model card | 2026-12-02 |
 
 ## 2. Evidence table
 
@@ -49,7 +49,13 @@
 | 10 | Chen et al., 2023 (HyPoradise) [13]; Naderi et al., 2024 [14] | An LLM can correct ASR N-best output and lower WER [13]. Confidence filtering is needed so the LLM does not damage transcripts that are already correct [14]. | English benchmarks. LLM correction is costly and can hallucinate. | Our technique (3) is a lighter, glossary-constrained cousin. It should change only low-confidence or near-match spans. |
 | 11 | Rosehill, 2025 (Whisper-Hebrish model card) [15] | A fine-tune on about 3.6 h of English+Hebrew code-switched speech. Recall of unseen Hebrew terms rose from 36.7% to 53.2%, measured on a term-disjoint test set. | Single speaker, author-reported, small test set (125 utterances), opposite direction (English-matrix speech). | Weak but direct evidence that a few hours of data can move term recall. It also supports a term-disjoint split as a fair test. |
 | 12 | Google Cloud STT [16]; Azure Speech [17]; Otter.ai [18], [19] | Google supports Hebrew (`iw-IL`) on Chirp models, with model adaptation on chirp_2/chirp_3. Azure supports `he-IL` and custom speech with audio or plain text. Otter lists Hebrew as "coming soon" (Nov 2026). | Paid, cloud-only, and no published Hebrew lecture accuracy. Phrase-list support for he-IL on Azure is not confirmed. | Generic cloud ASR is a real alternative and must appear as a comparison option. Otter is not usable for Hebrew today. |
-| 13 | Paz-Argaman et al., 2024 (HeSum) [20] | A 10k-pair Hebrew abstractive summarization benchmark. Hebrew morphology makes summarization harder. | News domain, not lectures. | A possible reference point for the (non-core) summary step only. |
+| 13 | Paz-Argaman et al., 2024 (HeSum) [20] | 10k-pair Hebrew summarization benchmark. | News, not lectures. | Reference for the non-core summary step only. |
+| 14 | Academy of the Hebrew Language, terminology database [21]–[23] | Free online Hebrew–English dictionaries, including AI (1997, 2004), machine learning (2004, ~64 entries) and neural networks (2011, ~73 entries). "Confusion matrix" = "מטריצת ערפול". | Old and small: no accuracy, precision, recall, overfitting or loss function. No export; "all rights reserved". | A seed for the lexicon only. Lecturers say "מטריצת הבלבול", so each concept needs Hebrew variants collected from lectures. We cite, not redistribute. |
+| 15 | Aguilar et al., 2020 (LinCE) [24] | Code-switching benchmark (four language pairs) with language identification as a task and mBERT baselines. | Text only, no Hebrew. | Language ID in code-switched text is standard. A text-only word tagger is our baseline for the language decision. |
+| 16 | Dhawan et al., 2023 [25] | An ASR model emits a language ID per output token. 98%+ spoken-language ID on FLEURS. | Preprint. English–Hindi/Spanish. Not evaluated on loanwords. | A script-based label shows what the model wrote, not what was spoken. Loanwords and homophones need a separate check. |
+| 17 | De Cao et al., 2022 (mGENRE) [26] | Multilingual entity linking that matches entity names across many languages, with large zero-shot gains. | Wikipedia entities, not lecture terms. Heavy. | Supports linking a Hebrew mention to a language-independent concept ID. We use a light version: a ~200-concept lexicon, fuzzy matching and context rules. |
+| 18 | Li et al., 2020 (Allosaurus) [27], [28] | Universal phone recognizer; output can be restricted to one language's phone inventory (~2,000 languages); approximate phone timestamps. pip, GPL-3.0. | No Hebrew evaluation. Limited universal-model accuracy. | Decode a word's audio span with English and Hebrew inventories and compare: a cheap acoustic signal for "טיל" vs "tail". |
+| 19 | Xu et al., 2021 [29]; wav2vec2 phoneme model card [30] | wav2vec 2.0 fine-tuned to output phone labels, including for unseen languages. Apache-2.0. | Preprint. Card gives no Hebrew results or error rates. | Alternative phone recognizer: compare the phone string with the English and Hebrew pronunciations of the lexicon entry. |
 
 ## 3. Synthesis by theme
 
@@ -63,6 +69,8 @@
 
 **Products.** The products [16]–[19] confirm that Hebrew ASR is a commodity. Domain adaptation for Hebrew is either paid and cloud-locked (Google, Azure) or unavailable (Otter).
 
+**Hebrew-spoken terms and loanwords: the parts exist, the combination does not.** The official terminology [21]–[23] is old, small, not openly licensed, and differs from lecturers' usage ("מטריצת הבלבול" vs "מטריצת ערפול"), so we build the lexicon from course material and lectures. Word-level language ID [24], [25] and entity linking [26] are established, but no source covers Hebrew, loanwords or homophones. Phone recognizers [27]–[30] give an acoustic signal per word, untested on Hebrew. Whether pronunciation beats text-only context is open, and a good experiment.
+
 ## 4. Alternatives
 
 | Option | Core fit | Main cost or risk | Evidence needed |
@@ -70,7 +78,7 @@
 | A. Current process: re-watch recordings, friends' notes | Low. Notes are slow, incomplete, and miss terms or timestamps. | High student time. Notes quality varies. | Short survey or time log of 5–10 classmates (minutes spent per lecture hour). |
 | B. Generic cloud ASR (Google Chirp / Azure) | Medium. Hebrew is supported, and some adaptation exists. | Cost per hour, privacy of lecture audio, vendor lock-in. Unknown CS-term accuracy. | Run on a 30-minute subset of our test set to compare WER and term recall (optional, if the budget allows). |
 | C. Off-the-shelf ivrit.ai Whisper | High for Hebrew, unknown for English terms. | May already be "good enough", which would weaken our contribution. | Baseline WER and term recall on our 3 h test set. |
-| D. Our adapted pipeline (ivrit.ai + prompt / LoRA / post-correction) | Highest, if adaptation works. | Labeling effort (test set plus a few training hours). Colab GPU limits. Risk of no significant gain. | Controlled comparison against C on the same test set. Colab LoRA spike. |
+| D. Our adapted pipeline (ivrit.ai + prompt / LoRA / post-correction + term layer) | Highest, if adaptation works. | Labeling effort (test set plus a few training hours). Colab GPU limits. Risk of no significant gain. | Controlled comparison against C on the same test set. Colab LoRA spike. |
 
 ## 5. Justified choice
 
@@ -88,7 +96,9 @@ We choose **Option D, built on top of C**.
 2. LoRA fine-tuning on a few hours of transcribed lectures (PEFT recipe [12]).
 3. Glossary post-correction: fuzzy or phonetic matching of transcript spans to glossary terms, gated by confidence.
 
-We also test combinations (1+3, 2+3).
+We also test combinations (1+3, 2+3). On top of the best arm we add:
+
+4. A term layer: bilingual lexicon (~200 ML concepts), term linking, context rules for ambiguous terms ("דיוק"), a per-word spoken-language decision (text plus phone scores [27], [30]) for loanwords and homophones, and rendering (Hebrew term + English gloss; loanwords written by spoken language).
 
 **Baselines.** OpenAI Whisper large-v3 and ivrit.ai Whisper (no adaptation), with the same decoding settings.
 
@@ -97,19 +107,19 @@ We also test combinations (1+3, 2+3).
 - 3 h test set, at least 3 lecturers and at least 2 courses. It is disjoint from training by lecture and, where possible, by lecturer. We report a held-out-lecturer split separately.
 - The glossary is built from course materials (syllabus, slides) before we look at test transcripts. We report recall separately for terms that also appear in the LoRA training data and for unseen terms, following the term-disjoint idea in [15].
 - One text normalization for all systems (punctuation, niqqud, Latin vs Hebrew-script terms). We accept agreed spelling variants of each term, which are listed in advance.
-- Metrics: WER (overall) and glossary term recall. We report bootstrap confidence intervals over segments.
+- Metrics: WER (overall) and glossary term recall. Term layer: confusion matrix over four mention classes (English-spoken term, Hebrew term, loanword, non-term), linking accuracy, language-decision accuracy, and human-judged zero-visible-error sentence rate. We report bootstrap confidence intervals over segments.
 
-**Refutable hypothesis.** *H1:* LoRA adaptation on ≤5 h of lectures improves glossary term recall by at least 10 percentage points over the unadapted ivrit.ai baseline, without increasing overall WER by more than 1 point absolute, on lecturers not seen in training. *H2:* Prompt biasing alone achieves less than half of LoRA's term-recall gain. Either hypothesis is refuted if the confidence intervals overlap with zero gain, or if the order is reversed.
+**Refutable hypothesis.** *H1:* LoRA adaptation on ≤5 h of lectures improves glossary term recall by at least 10 percentage points over the unadapted ivrit.ai baseline, without increasing overall WER by more than 1 point absolute, on lecturers not seen in training. *H2:* Prompt biasing alone achieves less than half of LoRA's term-recall gain. *H3:* On loanword and homophone mentions, the acoustic+text language decision is at least 10 percentage points more accurate than a text-only baseline. Each hypothesis is refuted if the confidence intervals overlap with zero gain, or if the order is reversed.
 
 ## 7. Implications and limitations
 
 - **Measurement is the hardest part.** Hebrew prefixes attach to words, and English terms may be written in either script. Both can inflate or hide errors. The normalization rules are part of the method and must be fixed early.
 - **Small data.** 3 h of test data and a few training hours limit statistical power. We report confidence intervals rather than claim small differences.
 - **Generalization.** Gains may be lecturer- or course-specific. The held-out-lecturer split tests this, but 3+ lecturers is still a small sample.
-- **Open uncertainties.** We could not read the actual WER values on the ivrit.ai leaderboard (the page did not render for us). Phrase-list support for Hebrew on Azure is not confirmed. We do not know whether `hotwords` behaves differently from `initial_prompt` on Hebrew models. We found no peer-reviewed Hebrew–English code-switching ASR dataset. The CS-FLEURS code-switching dataset (arXiv:2509.14161) does not list Hebrew in its abstract, so we did not use it.
+- **Open uncertainties.** We could not read the actual WER values on the ivrit.ai leaderboard (the page did not render for us). Phrase-list support for Hebrew on Azure is not confirmed. We do not know whether `hotwords` behaves differently from `initial_prompt` on Hebrew models. We found no peer-reviewed Hebrew–English code-switching ASR dataset. CS-FLEURS (arXiv:2509.14161) does not list Hebrew in its abstract. We did not confirm a Hebrew phone inventory in Allosaurus or Hebrew accuracy of [30], nor Academy entries for "accuracy"/"precision".
 - **Ethics and licensing.** Lecture recordings need the lecturer's consent. Model licenses (Apache-2.0 for the ivrit.ai turbo card) allow research use, and dataset terms must be checked per dataset.
 
-## 8. References (IEEE style; all links opened 2026-11-27)
+## 8. References (IEEE style; [1]–[20] opened 2026-11-27, [21]–[30] opened 2026-12-02)
 
 [1] A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey, and I. Sutskever, "Robust speech recognition via large-scale weak supervision," *arXiv:2212.04356*, 2022. https://arxiv.org/abs/2212.04356
 
@@ -150,3 +160,23 @@ We also test combinations (1+3, 2+3).
 [19] L. Forristal, "Otter AI can now follow conversations across 30+ languages," TechCrunch, Nov. 9, 2026. https://techcrunch.com/2026/11/09/otter-ai-can-now-follow-conversations-across-30-languages/
 
 [20] T. Paz-Argaman, I. Mondshine, A. Achi Mordechai, and R. Tsarfaty, "HeSum: A novel dataset for abstractive text summarization in Hebrew," in *Findings of ACL*, 2024, pp. 6378–6388. https://aclanthology.org/2024.findings-acl.381/
+
+[21] Academy of the Hebrew Language, "Dictionaries" (terminology database index). https://terms.hebrew-academy.org.il/Millonim
+
+[22] Academy of the Hebrew Language, "Machine learning" (למידת מכונה) terminology dictionary, 2004. https://terms.hebrew-academy.org.il/Millonim/ShowMillon?KodMillon=235
+
+[23] Academy of the Hebrew Language, "Neural networks" (רשתות עצביות) terminology dictionary, 2011. https://terms.hebrew-academy.org.il/Millonim/ShowMillon?KodMillon=322
+
+[24] G. Aguilar, S. Kar, and T. Solorio, "LinCE: A centralized benchmark for linguistic code-switching evaluation," in *Proc. LREC*, 2020, pp. 1803–1813. https://aclanthology.org/2020.lrec-1.223/
+
+[25] K. Dhawan, D. Rekesh, and B. Ginsburg, "Unified model for code-switching speech recognition and language identification based on a concatenated tokenizer," *arXiv:2306.08753*, 2023. https://arxiv.org/abs/2306.08753
+
+[26] N. De Cao et al., "Multilingual autoregressive entity linking," *Trans. ACL*, vol. 10, pp. 274–290, 2022. https://aclanthology.org/2022.tacl-1.16/
+
+[27] X. Li et al., "Universal phone recognition with a multilingual allophone system," in *Proc. ICASSP*, 2020. https://arxiv.org/abs/2002.11800
+
+[28] X. Li, "allosaurus," GitHub repository. https://github.com/xinjli/allosaurus
+
+[29] Q. Xu, A. Baevski, and M. Auli, "Simple and effective zero-shot cross-lingual phoneme recognition," *arXiv:2109.11680*, 2021. https://arxiv.org/abs/2109.11680
+
+[30] Meta AI, "facebook/wav2vec2-xlsr-53-espeak-cv-ft" (model card), Hugging Face. https://huggingface.co/facebook/wav2vec2-xlsr-53-espeak-cv-ft
