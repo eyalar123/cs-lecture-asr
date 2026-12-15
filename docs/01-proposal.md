@@ -1,6 +1,6 @@
 # CS-Lecture ASR: Terminology-Aware Transcription of Hebrew CS Lectures
 
-**One-page proposal (class 2), revised after the meeting on 2026-12-02** · Team: [Student A], [Student B]
+**One-page proposal (class 2), revised after the meeting on 2026-12-02** · Team: [Eyal Kalmanovich], [Iris Halman]
 
 ## 1. Problem and user
 
@@ -60,13 +60,3 @@ Test set: 3 hours of ML lectures from 3+ lecturers, transcribed by hand, with ev
 
 **Resources to confirm:** the Academy of the Hebrew Language terminology database (ML 2004, neural networks 2011: small and dated, so lecturers' own variants are collected too), ivrit.ai model licenses, lecturers' consent to record, free Colab GPU time.
 
-## 4. Team and next action
-
-| Member | Initial responsibility |
-|---|---|
-| [Student A] | Speech: ASR baselines, adaptation, acoustic language decision, WER |
-| [Student B] | Language: lexicon, term detection and linking, disambiguation, annotation guideline, term metrics |
-
-Each member works [X] hours per week; we meet every [day]. **Next action:** decide the rendering policy for loanwords and record the 20-minute sample (owner: [Student A], due [date]).
-
-**Decisions taken after the meeting:** Hebrew terms stay in Hebrew with the English term in parentheses; a loanword is written by the language in which it was pronounced; the first version covers one ML course.
