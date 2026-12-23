@@ -1,7 +1,7 @@
 # Review and Alternatives
 
 **Project:** CS-Lecture ASR – Terminology-Aware Transcription of Hebrew CS Lectures
-**Team:** [Student A], [Student B]
+**Team:** Eyal Kalmanovich, Iris Halman
 **Course:** Final Projects in Computer Science, Dr. Yair Even-Zohar – class 4 submission
 **Date:** 2026-12-02
 

@@ -1,6 +1,6 @@
 # Detailed Design: CS-Lecture ASR
 
-**Detailed design (class 8)** · Team: [Student A], [Student B] · Draft 2026-11-27
+**Detailed design (class 8)** · Team: Eyal Kalmanovich, Iris Halman · Draft 2026-11-27
 
 The core feature designed end to end is **R4 + R5: glossary-based correction of English terms, measured against a reference transcript.** It is where the project's contribution becomes executable and testable.
 
@@ -152,8 +152,8 @@ Each condition runs on the same test set with the same normalization. We report 
 
 ## 7. Next implementation tasks
 
-- [ ] Record and hand-transcribe the 20-minute feasibility sample (owner [Student B]).
-- [ ] Run B1 and B2 on it and fill in the first results row (owner [Student A]).
+- [ ] Record and hand-transcribe the 20-minute feasibility sample (owner: to be decided).
+- [ ] Run B1 and B2 on it and fill in the first results row (owner: to be decided).
 - [ ] Add an experiment runner that runs every condition and writes one results table.
 - [ ] Cross-check `metrics.word_errors` against `jiwer` on the sample.
 - [ ] Gate post-correction by word confidence, so it changes only low-confidence or near-match spans (review, sources [13], [14]).

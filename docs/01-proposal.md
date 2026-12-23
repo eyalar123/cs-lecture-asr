@@ -1,6 +1,6 @@
 # CS-Lecture ASR: Terminology-Aware Transcription of Hebrew CS Lectures
 
-**One-page proposal (class 2), revised after the meeting on 2026-12-02** · Team: [Eyal Kalmanovich], [Iris Halman]
+**One-page proposal (class 2), revised after the meeting on 2026-12-02** · Team: Eyal Kalmanovich, Iris Halman
 
 ## 1. Problem and user
 
