@@ -1,6 +1,6 @@
 # Requirements: CS-Lecture ASR
 
-**Requirements document (class 6)** · Team: [Student A], [Student B] · Draft 2026-11-27
+**Requirements document (class 6)** · Team: Eyal Kalmanovich, Iris Halman · Draft 2026-11-27
 
 ## 1. Scope and stakeholders
 

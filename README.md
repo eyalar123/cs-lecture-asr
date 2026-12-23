@@ -2,7 +2,7 @@
 
 **Terminology-aware transcription of Hebrew computer-science lectures.**
 
-Final project, *Final Projects in Computer Science* (Dr. Yair Even-Zohar), 2026–2027 · Team: [Student A], [Student B]
+Final project, *Final Projects in Computer Science* (Dr. Yair Even-Zohar), 2026–2027 · Team: Eyal Kalmanovich, Iris Halman
 
 > **Current stage: planning.** We are preparing the review and alternatives (class 4). Nothing has been run on real lectures yet.
 
